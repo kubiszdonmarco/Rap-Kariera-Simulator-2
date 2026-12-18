@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rap Kariera Simulator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Syne for Hip-Hop / Studio vibes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.14), transparent 35%),
+                radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.12), transparent 35%);
+            min-height: 100vh;
+        }
+        .font-display {
+            font-family: 'Syne', sans-serif;
+        }
+        .glass {
+            background: rgba(24, 24, 27, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .neon-purple-glow {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+        }
+        .neon-green-glow {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a855f7;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-toast {
+            animation: slideIn 0.25s ease-out forwards;
+        }
+        /* Spotify App Styles */
+        .spotify-shell {
+            background-color: #121212;
+            border: 1px solid #282828;
+        }
+        .spotify-card {
+            background-color: #181818;
+            transition: background-color 0.2s ease;
+        }
+        .spotify-card:hover {
+            background-color: #282828;
+        }
+        .spotify-play-fab {
+            background-color: #1DB954;
+            color: #000000;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+        }
+        .spotify-play-fab:hover {
+            background-color: #1ed760;
+            transform: scale(1.05);
+        }
+        .spotify-card:hover .spotify-card-play {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .spotify-card-play {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        .spotify-row:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white">
+
+    <!-- ==================== START SCREEN ==================== -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/95 backdrop-blur-md">
+        <div class="glass w-full max-w-md rounded-3xl p-8 border border-purple-500/30 neon-purple-glow text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 to-emerald-500 mb-5 shadow-lg">
+                <!-- Microphone SVG Icon -->
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/>
+                </svg>
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-purple-400 via-pink-400 to-emerald-400 bg-clip-text text-transparent mb-2">
+                RAP KARIERA
+            </h1>
+            <p class="text-zinc-400 text-sm mb-6">
+                Zaczynasz w pokoju z telefonem i darmowym BandLabem. Nagrywaj numery, kupuj lepszy sprzęt i podbij polską scenę.
+            </p>
+
+            <form id="start-form" class="space-y-4 text-left">
+                <div>
+                    <label for="rapper-name-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                        Pseudonim sceniczny
+                    </label>
+                    <input
+                        type="text"
+                        id="rapper-name-input"
+                        placeholder="Twoja ksywka"
+                        maxlength="24"
+                        required
+                        class="w-full px-4 py-3.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/30 transition text-base font-medium"
+                    />
+                </div>
+                <button
+                    type="submit"
+                    class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-500 hover:from-purple-500 hover:to-emerald-400 text-white font-bold text-base shadow-lg shadow-purple-900/40 active:scale-[0.98] transition cursor-pointer"
+                >
+                    Rozpocznij karierę
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="game-app" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20">
+
+        <!-- Top HUD -->
+        <header class="glass rounded-2xl p-4 sm:p-5 mb-5 border border-zinc-800/80 sticky top-3 z-30">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Rapper Identity & Level -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-emerald-500 flex items-center justify-center font-display font-extrabold text-xl text-white shrink-0 shadow-md" id="hud-avatar">
+                        R
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="hud-name" class="font-display text-lg sm:text-xl font-bold text-white truncate">Młody Gracz</h2>
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                LVL <span id="hud-level">1</span>
+                            </span>
+                        </div>
+                        <!-- XP Bar -->
+                        <div class="mt-1.5 flex items-center gap-2">
+                            <div class="w-36 sm:w-48 h-2 bg-zinc-800 rounded-full overflow-hidden">
+                                <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-purple-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <span id="hud-xp-text" class="text-[11px] text-zinc-400 font-medium">0 / 100 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                    <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl px-3.5 py-2">
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Kasa</div>
+                        <div id="hud-cash" class="text-sm sm:text-base font-bold text-emerald-400">100 zł</div>
+                    </div>
+                    <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl px-3.5 py-2">
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Fani</div>
+                        <div id="hud-fans" class="text-sm sm:text-base font-bold text-purple-300">0</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-zinc-900/80 border border-zinc-800 rounded-xl px-3.5 py-2">
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Słuchacze / Hype</div>
+                        <div id="hud-listeners" class="text-sm sm:text-base font-bold text-amber-300">0 / mies.</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="grid grid-cols-2 sm:grid-cols-6 gap-2 mb-6">
+            <button data-tab="studio" class="tab-btn active-tab py-3 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer bg-purple-600 text-white shadow-lg shadow-purple-900/30">
+                <span>🎙️</span> Studio
+            </button>
+            <button data-tab="releases" class="tab-btn py-3 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer glass text-zinc-300 hover:text-white hover:border-zinc-600">
+                <span>💿</span> Wydania
+            </button>
+            <button data-tab="spotify" class="tab-btn py-3 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer glass text-zinc-300 hover:text-white hover:border-[#1DB954]/60">
+                <span class="inline-block w-3 h-3 rounded-full bg-[#1DB954]"></span> Spotify
+            </button>
+            <button data-tab="socials" class="tab-btn py-3 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer glass text-zinc-300 hover:text-white hover:border-pink-500/60">
+                <span>📱</span> Socials
+            </button>
+            <button data-tab="gear" class="tab-btn py-3 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer glass text-zinc-300 hover:text-white hover:border-zinc-600">
+                <span>🎛️</span> Sprzęt
+            </button>
+            <button data-tab="career" class="tab-btn py-3 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer glass text-zinc-300 hover:text-white hover:border-zinc-600">
+                <span>🔥</span> Kariera / Beef
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: STUDIO ==================== -->
+        <section id="tab-studio" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Record Form -->
+                <div class="lg:col-span-5 glass rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display text-xl font-bold text-white">Nagraj nowy numer</h3>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
+                            Jakość: +<span id="studio-quality-bonus">15</span>
+                        </span>
+                    </div>
+
+                    <div class="mb-4 p-3 rounded-xl bg-zinc-900/70 border border-zinc-800 text-xs text-zinc-400">
+                        Twój setup: <span id="studio-setup-name" class="text-zinc-200 font-semibold">Telefon / BandLab</span>
+                    </div>
+
+                    <form id="record-song-form" class="space-y-4">
+                        <div>
+                            <label for="song-title-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                                Tytuł piosenki
+                            </label>
+                            <input
+                                type="text"
+                                id="song-title-input"
+                                placeholder="np. Nocne światła, Osiedlowy sen..."
+                                maxlength="40"
+                                required
+                                class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 transition text-sm"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="song-genre-select" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                                Beat / Vibe
+                            </label>
+                            <select id="song-genre-select" class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:border-purple-500 transition text-sm">
+                                <option value="Trap">Trap (Nowoczesny, energiczny)</option>
+                                <option value="Drill">Drill (Mroczny, ciężki bass)</option>
+                                <option value="Boom Bap">Boom Bap (Klasyczny, liryczny)</option>
+                                <option value="Lo-Fi">Lo-Fi (Chill, emocjonalny)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="song-feat-select" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                                Gościnna zwrotka (Feat)
+                            </label>
+                            <select id="song-feat-select" class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:border-purple-500 transition text-sm">
+                                <option value="">Brak (Solo)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-zinc-400 pt-1">
+                            <span>Koszt nagrania (bit / feat):</span>
+                            <span id="studio-record-cost" class="font-bold text-emerald-400">Darmowe</span>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-bold text-sm shadow-lg shadow-purple-900/30 active:scale-[0.98] transition cursor-pointer"
+                        >
+                            🎙️ Nagraj piosenkę
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Song Library (Recorded Tracks) -->
+                <div class="lg:col-span-7 glass rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display text-xl font-bold text-white">Twoja biblioteka nagrań</h3>
+                        <span id="songs-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 font-semibold">0 utworów</span>
+                    </div>
+
+                    <div id="songs-library-list" class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: RELEASES (EP / ALBUMS / DISCOGRAPHY) ==================== -->
+        <section id="tab-releases" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Create EP / Album Form -->
+                <div class="lg:col-span-5 glass rounded-2xl p-5 sm:p-6">
+                    <h3 class="font-display text-xl font-bold text-white mb-1">Wydaj EP-kę lub Album</h3>
+                    <p class="text-xs text-zinc-400 mb-4">Wybierz typ projektu, nadaj własną nazwę i zaznacz piosenki z biblioteki.</p>
+
+                    <form id="create-release-form" class="space-y-4">
+                        <!-- Release Type -->
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                                Typ wydania
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="release-type" value="EP" checked class="peer sr-only" />
+                                    <div class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-zinc-900 text-center text-xs font-bold text-zinc-300 peer-checked:border-purple-500 peer-checked:bg-purple-500/20 peer-checked:text-purple-200 transition">
+                                        EP-ka (2–4 utwory)
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="release-type" value="Album" class="peer sr-only" />
+                                    <div class="py-2.5 px-3 rounded-xl border border-zinc-700 bg-zinc-900 text-center text-xs font-bold text-zinc-300 peer-checked:border-emerald-500 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-200 transition">
+                                        Album LP (5+ utworów)
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Release Title -->
+                        <div>
+                            <label for="release-title-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                                Nazwa EP-ki / Albumu
+                            </label>
+                            <input
+                                type="text"
+                                id="release-title-input"
+                                placeholder="np. Z Podziemia EP, Kroniki Ulicy..."
+                                maxlength="45"
+                                required
+                                class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500 transition text-sm"
+                            />
+                        </div>
+
+                        <!-- Track Selection -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                                    Wybierz piosenki na projekt
+                                </label>
+                                <span id="selected-tracks-counter" class="text-[11px] font-bold text-purple-300">Wybrano: 0</span>
+                            </div>
+                            <div id="tracklist-selector" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                                <!-- Checkboxes rendered by JS -->
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-sm shadow-lg shadow-emerald-900/30 active:scale-[0.98] transition cursor-pointer"
+                        >
+                            💿 Wypuść projekt na streamingi
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Discography List -->
+                <div class="lg:col-span-7 glass rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display text-xl font-bold text-white">Twoja dyskografia</h3>
+                        <span id="releases-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 font-semibold">0 wydań</span>
+                    </div>
+                    <div id="discography-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2.5: SPOTIFY APP ==================== -->
+        <section id="tab-spotify" class="tab-content hidden">
+            <div class="spotify-shell rounded-2xl overflow-hidden shadow-2xl">
+                <!-- Artist Banner -->
+                <div class="relative p-6 sm:p-8 pt-10 sm:pt-14 overflow-hidden" style="background: linear-gradient(180deg, #3b1d5e 0%, #1d1d1f 70%, #121212 100%);">
+                    <div class="relative z-10 flex flex-col gap-2">
+                        <!-- Verified Badge -->
+                        <div id="sp-verified-badge" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-white w-fit">
+                            <!-- Rendered by JS -->
+                        </div>
+                        <h2 id="sp-artist-name" class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white drop-shadow-lg leading-none">
+                            Młody Gracz
+                        </h2>
+                        <p id="sp-monthly-listeners" class="text-sm sm:text-base text-zinc-200 font-medium mt-2">
+                            0 słuchaczy w miesiącu
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="px-6 sm:px-8 py-4 flex items-center gap-4 flex-wrap" style="background: linear-gradient(180deg, rgba(18,18,18,0.6) 0%, #121212 100%);">
+                    <button id="sp-play-artist-btn" title="Odtwórz najpopularniejszy utwór" class="spotify-play-fab w-14 h-14 rounded-full flex items-center justify-center transition cursor-pointer shrink-0">
+                        <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <button id="sp-shuffle-btn" title="Losowe odtwarzanie" class="text-zinc-400 hover:text-white transition p-2 cursor-pointer">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+                        </svg>
+                    </button>
+                    <button id="sp-follow-btn" class="px-5 py-1.5 rounded-full border border-zinc-500 hover:border-white text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                        Obserwuj
+                    </button>
+                </div>
+
+                <!-- Popular Tracks -->
+                <div class="px-4 sm:px-8 pb-8">
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-4 px-2">Popularne</h3>
+                    <div id="sp-popular-list" class="space-y-1">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <button id="sp-show-more-btn" class="hidden mt-3 px-2 text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition cursor-pointer">
+                        Pokaż więcej
+                    </button>
+                </div>
+
+                <!-- Discography -->
+                <div class="px-4 sm:px-8 pb-10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 px-2">
+                        <h3 class="text-xl sm:text-2xl font-bold text-white">Dyskografia</h3>
+                        <span class="text-xs text-zinc-400 font-semibold">Wszystkie Twoje wydania</span>
+                    </div>
+
+                    <!-- Filter Chips -->
+                    <div class="flex items-center gap-2 flex-wrap mb-5 px-2">
+                        <button data-sp-filter="all" class="sp-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-black">
+                            Popularne wydania
+                        </button>
+                        <button data-sp-filter="Album" class="sp-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer bg-[#232323] text-white hover:bg-[#2a2a2a]">
+                            Albumy
+                        </button>
+                        <button data-sp-filter="SingleEP" class="sp-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer bg-[#232323] text-white hover:bg-[#2a2a2a]">
+                            Single i minialbumy
+                        </button>
+                    </div>
+
+                    <!-- Discography Grid -->
+                    <div id="sp-discography-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 px-2">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB: SOCIALS (TIKTOK / YOUTUBE / SOUNDCLOUD) ==================== -->
+        <section id="tab-socials" class="tab-content hidden space-y-6">
+            <div class="glass rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white">Twoje Social Media & Platformy</h3>
+                    <p class="text-xs text-zinc-400">Promuj się na TikToku, wrzucaj klipy na YouTube i buduj podziemny hype na SoundCloudzie.</p>
+                </div>
+                <div class="text-xs bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-zinc-300 font-semibold">
+                    Artysta: <span id="socials-artist-name" class="text-purple-400">-</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- TikTok Card -->
+                <div class="glass rounded-2xl p-6 border border-pink-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-zinc-900 to-pink-500 flex items-center justify-center text-xl font-bold shadow">♪</div>
+                                <div>
+                                    <h4 class="font-display text-lg font-bold text-white leading-tight">TikTok</h4>
+                                    <span class="text-[11px] text-zinc-400">Viral & Promocja</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5 mb-4 grid grid-cols-2 gap-2 text-center">
+                            <div>
+                                <div class="text-[10px] uppercase text-zinc-400">Obserwujący</div>
+                                <div id="tt-followers" class="text-base font-bold text-pink-400">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-zinc-400">Polubienia</div>
+                                <div id="tt-likes" class="text-base font-bold text-cyan-300">0</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-zinc-400 mb-4">Nagrywaj krótkie snippety nowych numerów i trendy, żeby szybko zdobyć fanów i zasięgi.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <button onclick="postSocialAction('tiktok_snippet')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-cyan-500 hover:from-pink-500 hover:to-cyan-400 text-white font-bold text-xs transition cursor-pointer">
+                            🎬 Wrzuć snippet numeru (+Obserw., +Fani)
+                        </button>
+                        <button onclick="postSocialAction('tiktok_promo')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs border border-zinc-700 transition cursor-pointer">
+                            🔥 Płatna promocja TT (150 zł)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- YouTube Card -->
+                <div class="glass rounded-2xl p-6 border border-red-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-red-600 flex items-center justify-center text-white font-bold text-lg shadow">▶</div>
+                                <div>
+                                    <h4 class="font-display text-lg font-bold text-white leading-tight">YouTube</h4>
+                                    <span class="text-[11px] text-zinc-400">Teledyski & Vlogi</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5 mb-4 grid grid-cols-2 gap-2 text-center">
+                            <div>
+                                <div class="text-[10px] uppercase text-zinc-400">Subskrybenci</div>
+                                <div id="yt-subs" class="text-base font-bold text-red-400">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-zinc-400">Wyświetlenia</div>
+                                <div id="yt-views" class="text-base font-bold text-white">0</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-zinc-400 mb-4">Wrzucaj teledyski i vlogi z nagrywek. Każde wideo przynosi kasę z reklam i nowych słuchaczy.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <button onclick="postSocialAction('yt_vlog')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs border border-zinc-700 transition cursor-pointer">
+                            📹 Wrzuć vlog ze studia (+Suby, +XP)
+                        </button>
+                        <button onclick="postSocialAction('yt_clip')" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition cursor-pointer">
+                            🎥 Nagraj teledysk (300 zł • Duża kasa i zasięgi)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SoundCloud Card -->
+                <div class="glass rounded-2xl p-6 border border-orange-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-bold text-lg shadow">☁</div>
+                                <div>
+                                    <h4 class="font-display text-lg font-bold text-white leading-tight">SoundCloud</h4>
+                                    <span class="text-[11px] text-zinc-400">Podziemie & Freestyle</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900/80 border border-zinc-800 rounded-xl p-3.5 mb-4 grid grid-cols-2 gap-2 text-center">
+                            <div>
+                                <div class="text-[10px] uppercase text-zinc-400">Followersi</div>
+                                <div id="sc-followers" class="text-base font-bold text-orange-400">0</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] uppercase text-zinc-400">Odsłuchy</div>
+                                <div id="sc-plays" class="text-base font-bold text-amber-300">0</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-zinc-400 mb-4">Idealne miejsce na start! Wrzucaj luźne demówki i freestyle'e bez wydawania ani grosza.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <button onclick="postSocialAction('sc_freestyle')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold text-xs transition cursor-pointer">
+                            🎙️ Wrzuć freestyle (Darmowe • +Odsłuchy)
+                        </button>
+                        <button onclick="postSocialAction('sc_demo')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-xs border border-zinc-700 transition cursor-pointer">
+                            💾 Udostępnij luźne demo (+Fani, +XP)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: GEAR SHOP ==================== -->
+        <section id="tab-gear" class="tab-content hidden space-y-4">
+            <div class="glass rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-white">Sklep ze sprzętem</h3>
+                    <p class="text-xs text-zinc-400">Lepszy sprzęt odblokowuje się wraz z levelem i podbija jakość numerów, zarobki oraz XP.</p>
+                </div>
+                <div class="text-xs bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2.5 text-zinc-300">
+                    Twój poziom: <span id="shop-level-display" class="font-bold text-purple-400">1</span> •
+                    Kasa: <span id="shop-cash-display" class="font-bold text-emerald-400">100 zł</span>
+                </div>
+            </div>
+
+            <div id="gear-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Gear cards rendered by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: CAREER ACTIONS & STATS ==================== -->
+        <section id="tab-career" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Promo Action -->
+                <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-500/30 flex items-center justify-center text-2xl mb-4">
+                            📱
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white mb-1">Promocja na TikToku / Shorts</h3>
+                        <p class="text-sm text-zinc-400 mb-4">
+                            Wrzuć krótki klip z fragmentem numeru lub zrób snippet z pokoju. Zdobędziesz nowych fanów, trochę kasy i XP.
+                        </p>
+                    </div>
+                    <button id="btn-action-promo" class="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-sm transition active:scale-[0.98] cursor-pointer">
+                        Wypromuj się (+Fani, +XP)
+                    </button>
+                </div>
+
+                <!-- Concert Action -->
+                <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-2xl mb-4">
+                            🎤
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white mb-1">Szybki Open Mic</h3>
+                        <p class="text-sm text-zinc-400 mb-4">
+                            Wskocz na małą scenę w lokalnym klubie. Szybki zastrzyk gotówki, fanów i doświadczenia.
+                        </p>
+                    </div>
+                    <button id="btn-action-gig" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition active:scale-[0.98] cursor-pointer">
+                        Zagraj Open Mic (+Kasa, +Fani)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Planned Concerts & Tours -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-white">Planowanie koncertów i tras</h3>
+                        <p class="text-xs text-zinc-400">Wybierz miasto lub trasę koncertową. <span class="text-amber-300 font-semibold">World Tour</span> odblokowuje się na <span class="text-purple-300 font-bold">poziomie 50</span>!</p>
+                    </div>
+                    <span class="text-xs px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 font-semibold w-fit">
+                        Twój LVL: <span id="tour-level-badge" class="text-purple-400">1</span>
+                    </span>
+                </div>
+                <div id="concerts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Rivalry / Beef with Real Rappers -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-white">Rywalizacja ze sceną (Beefy)</h3>
+                        <p class="text-xs text-zinc-400">Wyzwij znanych raperów na pojedynek na tracki. Twoja siła rośnie z levelem, fanami i sprzętem.</p>
+                    </div>
+                    <div class="text-xs px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 font-bold w-fit">
+                        Twoja siła: <span id="player-power-score">0</span>
+                    </div>
+                </div>
+                <div id="rivals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="glass rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <h3 class="font-display text-xl font-bold text-white">Statystyki kariery</h3>
+                    <button id="btn-reset-career" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-semibold transition cursor-pointer">
+                        Resetuj karierę
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4">
+                        <div class="text-xs text-zinc-400">Nagrane piosenki</div>
+                        <div id="stat-songs" class="text-2xl font-bold text-white mt-1">0</div>
+                    </div>
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4">
+                        <div class="text-xs text-zinc-400">Wydane projekty</div>
+                        <div id="stat-releases" class="text-2xl font-bold text-purple-300 mt-1">0</div>
+                    </div>
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4">
+                        <div class="text-xs text-zinc-400">Łączne odtworzenia</div>
+                        <div id="stat-streams" class="text-2xl font-bold text-emerald-400 mt-1">0</div>
+                    </div>
+                    <div class="bg-zinc-900/70 border border-zinc-800 rounded-xl p-4">
+                        <div class="text-xs text-zinc-400">Posiadany sprzęt</div>
+                        <div id="stat-gear" class="text-2xl font-bold text-amber-300 mt-1">0 / 12</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Custom Confirm Modal (No alert/confirm) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass max-w-sm w-full rounded-2xl p-6 border border-red-500/30 text-center">
+            <h4 class="font-display text-lg font-bold text-white mb-2">Zresetować karierę?</h4>
+            <p class="text-sm text-zinc-400 mb-5">Wszystkie Twoje piosenki, płyty, sprzęt i kasa zostaną trwale usunięte.</p>
+            <div class="flex gap-3">
+                <button id="cancel-reset-btn" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm cursor-pointer">Anuluj</button>
+                <button id="confirm-reset-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm cursor-pointer">Tak, resetuj</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spotify Release Tracklist Modal -->
+    <div id="sp-release-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-[#181818] border border-[#282828] max-w-md w-full rounded-2xl overflow-hidden shadow-2xl">
+            <div id="sp-modal-header" class="p-6 flex items-end gap-4">
+                <!-- Rendered by JS -->
+            </div>
+            <div class="p-5 pt-2 max-h-72 overflow-y-auto">
+                <div id="sp-modal-tracks" class="space-y-1">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+            <div class="px-5 py-3 border-t border-[#282828] flex justify-end">
+                <button id="sp-modal-close" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold hover:scale-105 transition cursor-pointer">
+                    Zamknij
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spotify Visual Now Playing Bar -->
+    <div id="sp-now-playing" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-[#000000]/95 border-t border-[#282828] px-4 py-2.5 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <!-- Track Info -->
+            <div class="flex items-center gap-3 min-w-0 w-1/3">
+                <div id="sp-np-cover" class="w-11 h-11 rounded-md shrink-0 flex items-center justify-center text-white font-bold text-sm shadow">
+                    🎵
+                </div>
+                <div class="min-w-0">
+                    <div id="sp-np-title" class="text-sm font-semibold text-white truncate">Nazwa utworu</div>
+                    <div id="sp-np-artist" class="text-xs text-zinc-400 truncate">Artysta</div>
+                </div>
+            </div>
+
+            <!-- Controls & Progress -->
+            <div class="flex flex-col items-center gap-1 flex-1 max-w-md">
+                <button id="sp-np-toggle" class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 transition cursor-pointer">
+                    <svg id="sp-np-icon-pause" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    <svg id="sp-np-icon-play" class="w-4 h-4 fill-current ml-0.5 hidden" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <div class="w-full flex items-center gap-2">
+                    <span id="sp-np-time" class="text-[10px] text-zinc-400 w-7 text-right">0:00</span>
+                    <div class="flex-1 h-1 bg-[#4d4d4d] rounded-full overflow-hidden">
+                        <div id="sp-np-progress" class="h-full bg-[#1DB954] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span class="text-[10px] text-zinc-400 w-7">2:45</span>
+                </div>
+            </div>
+
+            <!-- Close Player -->
+            <div class="hidden sm:flex items-center justify-end w-1/3">
+                <button id="sp-np-close" class="text-xs text-zinc-400 hover:text-white px-2 py-1 cursor-pointer">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ==================== GAME LOGIC ==================== -->
+    <script>
+        const STORAGE_KEY = 'rap_kariera_save_v1';
+
+        // Shop gear items unlocked progressively by level
+        const GEAR_ITEMS = [
+            { id: 'usb_mic', name: 'Podstawowy mikrofon USB', levelReq: 1, price: 150, qualityBonus: 12, streamMult: 0.15, xpBonus: 5, icon: '🎙️', desc: 'Czystszy wokal niż w dyktafonie telefonu.' },
+            { id: 'studio_headphones', name: 'Słuchawki studyjne', levelReq: 1, price: 250, qualityBonus: 15, streamMult: 0.2, xpBonus: 8, icon: '🎧', desc: 'Lepszy odsłuch bitu i łatwiejsze wyłapanie błędów.' },
+            { id: 'audio_interface', name: 'Karta dźwiękowa', levelReq: 2, price: 600, qualityBonus: 22, streamMult: 0.3, xpBonus: 12, icon: '🎛️', desc: 'Zero opóźnień i dużo większa dynamika nagrania.' },
+            { id: 'pop_filter', name: 'Pop-filtr i statyw', levelReq: 2, price: 350, qualityBonus: 14, streamMult: 0.15, xpBonus: 6, icon: '🛡️', desc: 'Koniec z wybuchającymi spółgłoskami P i B.' },
+            { id: 'daw_laptop', name: 'Lepszy laptop / DAW', levelReq: 3, price: 1600, qualityBonus: 30, streamMult: 0.45, xpBonus: 18, icon: '💻', desc: 'Szybka praca na profesjonalnych wtyczkach.' },
+            { id: 'acoustic_foam', name: 'Izolacja akustyczna pokoju', levelReq: 3, price: 1100, qualityBonus: 25, streamMult: 0.35, xpBonus: 15, icon: '🧱', desc: 'Gąbki i panele eliminują pogłos z pokoju.' },
+            { id: 'condenser_mic', name: 'Profesjonalny mikrofon pojemnościowy', levelReq: 4, price: 3200, qualityBonus: 42, streamMult: 0.65, xpBonus: 25, icon: '🎤', desc: 'Studyjne brzmienie jak z dużych wytwórni.' },
+            { id: 'studio_monitors', name: 'Monitory studyjne', levelReq: 4, price: 2800, qualityBonus: 38, streamMult: 0.55, xpBonus: 22, icon: '🔊', desc: 'Słyszysz każdy detal i prawdziwy bas.' },
+            { id: 'home_studio', name: 'Własne domowe studio', levelReq: 5, price: 7500, qualityBonus: 60, streamMult: 1.0, xpBonus: 40, icon: '🏠', desc: 'Pełna adaptacja, kabina i klimat do hitów.' },
+            { id: 'pro_mix_master', name: 'Profesjonalny mix/master', levelReq: 5, price: 5500, qualityBonus: 55, streamMult: 0.9, xpBonus: 35, icon: '✨', desc: 'Stała współpraca z topowym realizatorem.' },
+            { id: 'label_manager', name: 'Wytwórnia / Menadżer', levelReq: 6, price: 18000, qualityBonus: 85, streamMult: 1.6, xpBonus: 60, icon: '🏢', desc: 'Duże zasięgi, playlisty i profesjonalny PR.' },
+            { id: 'tour_contract', name: 'Kontrakt koncertowy', levelReq: 6, price: 14000, qualityBonus: 70, streamMult: 1.4, xpBonus: 50, icon: '🎟️', desc: 'Trasy po całej Polsce i ogromny zastrzyk kasy.' }
+        ];
+
+        // Concerts & Tours (World Tour unlocked at Level 50)
+        const CONCERTS_DATA = [
+            { id: 'szczecin_club', name: 'Szczecin – Klubowy Gig', region: 'Polska', icon: '⚓', levelReq: 1, cost: 0, baseCash: 180, baseFans: 45, xp: 35 },
+            { id: 'poznan_arena', name: 'Poznań – Koncert w klubie', region: 'Polska', icon: '🐐', levelReq: 3, cost: 250, baseCash: 750, baseFans: 160, xp: 65 },
+            { id: 'gdansk_stage', name: 'Gdańsk – Scena Nadmorska', region: 'Polska', icon: '🌊', levelReq: 6, cost: 700, baseCash: 1900, baseFans: 380, xp: 110 },
+            { id: 'krakow_hall', name: 'Kraków – Hala Koncertowa', region: 'Polska', icon: '🐉', levelReq: 10, cost: 1800, baseCash: 4800, baseFans: 900, xp: 190 },
+            { id: 'warsaw_torwar', name: 'Warszawa – Wielki Koncert', region: 'Polska', icon: '🏙️', levelReq: 16, cost: 4500, baseCash: 12500, baseFans: 2400, xp: 320 },
+            { id: 'europe_tour', name: 'Europe Tour', region: 'Europa', icon: '✈️', levelReq: 30, cost: 18000, baseCash: 52000, baseFans: 10000, xp: 750 },
+            { id: 'world_tour', name: 'WORLD TOUR', region: 'Cały Świat', icon: '🌍', levelReq: 50, cost: 75000, baseCash: 260000, baseFans: 55000, xp: 2000 }
+        ];
+
+        // Existing rappers to compete with
+        const RIVALS_DATA = [
+            { id: 'rival_1', name: 'Kukon', tier: 'Podziemie / Mainstream', power: 220, rewardCash: 600, rewardFans: 250, rewardXp: 80, color: '#a855f7' },
+            { id: 'rival_2', name: 'Young Multi', tier: 'Nowa Fala', power: 650, rewardCash: 1600, rewardFans: 700, rewardXp: 150, color: '#10b981' },
+            { id: 'rival_3', name: 'Bedoes 2115', tier: 'Top PL', power: 1500, rewardCash: 4200, rewardFans: 1800, rewardXp: 280, color: '#f59e0b' },
+            { id: 'rival_4', name: 'Mata', tier: 'Fenomen PL', power: 3200, rewardCash: 9500, rewardFans: 4000, rewardXp: 480, color: '#3b82f6' },
+            { id: 'rival_5', name: 'Oki', tier: 'Hitmaker PL', power: 5800, rewardCash: 18000, rewardFans: 7500, rewardXp: 700, color: '#ec4899' },
+            { id: 'rival_6', name: 'Taco Hemingway', tier: 'Legenda PL', power: 10500, rewardCash: 35000, rewardFans: 15000, rewardXp: 1100, color: '#14b8a6' },
+            { id: 'rival_7', name: 'Travis Scott', tier: 'Światowy Top', power: 24000, rewardCash: 95000, rewardFans: 42000, rewardXp: 2000, color: '#f97316' },
+            { id: 'rival_8', name: 'Kendrick Lamar', tier: 'Ikona Rapu', power: 48000, rewardCash: 220000, rewardFans: 95000, rewardXp: 3500, color: '#ef4444' }
+        ];
+
+        const DEFAULT_STATE = {
+            started: false,
+            name: '',
+            level: 1,
+            xp: 0,
+            cash: 100,
+            fans: 0,
+            monthlyListeners: 0,
+            songs: [],
+            releases: [],
+            ownedGear: [],
+            spotifyFollowing: false,
+            beatenRivals: [],
+            socials: {
+                ttFollowers: 0,
+                ttLikes: 0,
+                ytSubs: 0,
+                ytViews: 0,
+                scFollowers: 0,
+                scPlays: 0
+            }
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...DEFAULT_STATE,
+                        ...parsed,
+                        socials: { ...DEFAULT_STATE.socials, ...(parsed.socials || {}) }
+                    };
+                }
+            } catch (e) {
+                console.warn('Nie udało się wczytać zapisu gry:', e);
+            }
+            return { ...DEFAULT_STATE, socials: { ...DEFAULT_STATE.socials } };
+        }
+
+        let state = loadState();
+
+        // Spotify UI state (visual player)
+        let spFilter = 'all';
+        let spShowAllPopular = false;
+        let spCurrentSongId = null;
+        let spIsPlaying = false;
+        let spProgressSec = 0;
+        let spTimer = null;
+        const SP_TRACK_DURATION = 165; // 2:45 visual duration
+
+        function getCoverStyle(seedStr) {
+            const palettes = [
+                'linear-gradient(135deg, #7e22ce, #1DB954)',
+                'linear-gradient(135deg, #be123c, #f97316)',
+                'linear-gradient(135deg, #0ea5e9, #312e81)',
+                'linear-gradient(135deg, #10b981, #064e3b)',
+                'linear-gradient(135deg, #f59e0b, #7c2d12)',
+                'linear-gradient(135deg, #ec4899, #4c1d95)',
+                'linear-gradient(135deg, #3f3f46, #18181b)',
+                'linear-gradient(135deg, #06b6d4, #0f766e)'
+            ];
+            let hash = 0;
+            for (let i = 0; i < String(seedStr).length; i++) {
+                hash = String(seedStr).charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return palettes[Math.abs(hash) % palettes.length];
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Nie udało się zapisać gry:', e);
+            }
+        }
+
+        function getXpForNextLevel(level) {
+            return Math.floor(100 * Math.pow(1.45, level - 1));
+        }
+
+        function getGearStats() {
+            let qualityBonus = 15; // Base Phone / BandLab
+            let streamMult = 1;
+            let xpBonus = 0;
+            let bestName = 'Telefon / BandLab';
+
+            state.ownedGear.forEach(id => {
+                const item = GEAR_ITEMS.find(g => g.id === id);
+                if (item) {
+                    qualityBonus += item.qualityBonus;
+                    streamMult += item.streamMult;
+                    xpBonus += item.xpBonus;
+                    bestName = item.name;
+                }
+            });
+
+            return { qualityBonus, streamMult, xpBonus, bestName };
+        }
+
+        function gainXp(amount) {
+            state.xp += amount;
+            let leveledUp = false;
+            while (state.xp >= getXpForNextLevel(state.level)) {
+                state.xp -= getXpForNextLevel(state.level);
+                state.level += 1;
+                leveledUp = true;
+                showToast(`🎉 AWANS! Osiągnąłeś Poziom ${state.level}! Sprawdź nowy sprzęt w sklepie.`, 'purple');
+            }
+            if (leveledUp) {
+                renderGear();
+            }
+        }
+
+        function formatNum(num) {
+            return Math.floor(num).toLocaleString('pl-PL');
+        }
+
+        function showToast(message, color = 'emerald') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                emerald: 'border-emerald-500/40 bg-zinc-900/95 text-emerald-300',
+                purple: 'border-purple-500/40 bg-zinc-900/95 text-purple-300',
+                amber: 'border-amber-500/40 bg-zinc-900/95 text-amber-300',
+                red: 'border-red-500/40 bg-zinc-900/95 text-red-300'
+            };
+            toast.className = `pointer-events-auto animate-toast glass rounded-xl px-4 py-3 text-sm font-medium border shadow-xl ${colors[color] || colors.emerald}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderAll() {
+            if (!state.started) {
+                document.getElementById('start-screen').classList.remove('hidden');
+                document.getElementById('game-app').classList.add('hidden');
+                return;
+            }
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-app').classList.remove('hidden');
+
+            renderHUD();
+            renderStudio();
+            renderReleases();
+            renderSpotify();
+            renderSocials();
+            renderGear();
+            renderCareerStats();
+        }
+
+        function renderHUD() {
+            const needed = getXpForNextLevel(state.level);
+            const pct = Math.min(100, Math.round((state.xp / needed) * 100));
+
+            document.getElementById('hud-avatar').textContent = (state.name || 'R').charAt(0).toUpperCase();
+            document.getElementById('hud-name').textContent = state.name;
+            document.getElementById('hud-level').textContent = state.level;
+            document.getElementById('hud-xp-bar').style.width = `${pct}%`;
+            document.getElementById('hud-xp-text').textContent = `${formatNum(state.xp)} / ${formatNum(needed)} XP`;
+            document.getElementById('hud-cash').textContent = `${formatNum(state.cash)} zł`;
+            document.getElementById('hud-fans').textContent = formatNum(state.fans);
+            document.getElementById('hud-listeners').textContent = `${formatNum(state.monthlyListeners)} / mies.`;
+        }
+
+        function renderStudio() {
+            const gear = getGearStats();
+            document.getElementById('studio-quality-bonus').textContent = gear.qualityBonus + (state.level * 5);
+            document.getElementById('studio-setup-name').textContent = gear.bestName;
+
+            // Populate feat select
+            const featSelect = document.getElementById('song-feat-select');
+            if (featSelect) {
+                const prevVal = featSelect.value;
+                featSelect.innerHTML = `<option value="">Brak (Solo)</option>` + RIVALS_DATA.map(r => {
+                    const featCost = Math.floor(r.rewardCash * 0.45);
+                    const qBonus = Math.floor(r.power / 180) + 10;
+                    return `<option value="${r.id}">${escapeHtml(r.name)} (${r.tier}) — koszt: ${formatNum(featCost)} zł, +${qBonus} jakość</option>`;
+                }).join('');
+                if (prevVal) featSelect.value = prevVal;
+            }
+
+            updateStudioCostPreview();
+
+            document.getElementById('songs-count-badge').textContent = `${state.songs.length} utworów`;
+            const list = document.getElementById('songs-library-list');
+
+            if (state.songs.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-zinc-800 rounded-xl">
+                        <div class="text-3xl mb-2">🎧</div>
+                        <p class="text-sm text-zinc-400">Nie masz jeszcze żadnych nagranych numerów.</p>
+                        <p class="text-xs text-zinc-500 mt-1">Wpisz tytuł po lewej i nagraj swój pierwszy kawałek!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.songs.slice().reverse().map(song => `
+                <div class="bg-zinc-900/75 border border-zinc-800 hover:border-zinc-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-white text-sm">${escapeHtml(song.title)}${song.featName ? ` <span class="text-purple-400 font-semibold">(feat. ${escapeHtml(song.featName)})</span>` : ''}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 font-semibold">${song.genre}</span>
+                            ${song.releasedAsSingle ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold">Singiel</span>' : ''}
+                        </div>
+                        <div class="text-xs text-zinc-400 mt-1">
+                            Jakość: <span class="text-purple-300 font-semibold">${song.quality}/100+</span>
+                            ${song.releasedAsSingle ? ` • Odtworzenia: <span class="text-emerald-400 font-semibold">${formatNum(song.streams)}</span> • Zarobek: <span class="text-emerald-400 font-semibold">${formatNum(song.earnings)} zł</span>` : ' • Gotowy do wydania jako singiel lub na album'}
+                        </div>
+                    </div>
+                    ${!song.releasedAsSingle ? `
+                        <button onclick="releaseSingle('${song.id}')" class="shrink-0 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+                            🚀 Wydaj singiel
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function updateStudioCostPreview() {
+            const baseCost = state.ownedGear.length === 0 ? 0 : Math.min(100, state.level * 10);
+            const featSelect = document.getElementById('song-feat-select');
+            let featCost = 0;
+            if (featSelect && featSelect.value) {
+                const r = RIVALS_DATA.find(x => x.id === featSelect.value);
+                if (r) featCost = Math.floor(r.rewardCash * 0.45);
+            }
+            const total = baseCost + featCost;
+            const costEl = document.getElementById('studio-record-cost');
+            if (costEl) costEl.textContent = total === 0 ? 'Darmowe' : `${formatNum(total)} zł`;
+        }
+
+        function renderSocials() {
+            if (!state.socials) {
+                state.socials = { ...DEFAULT_STATE.socials };
+            }
+            const nameEl = document.getElementById('socials-artist-name');
+            if (nameEl) nameEl.textContent = state.name || 'Młody Gracz';
+
+            const set = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = formatNum(val);
+            };
+            set('tt-followers', state.socials.ttFollowers);
+            set('tt-likes', state.socials.ttLikes);
+            set('yt-subs', state.socials.ytSubs);
+            set('yt-views', state.socials.ytViews);
+            set('sc-followers', state.socials.scFollowers);
+            set('sc-plays', state.socials.scPlays);
+        }
+
+        function postSocialAction(action) {
+            if (!state.socials) state.socials = { ...DEFAULT_STATE.socials };
+            const gear = getGearStats();
+            const mult = Math.max(1, gear.streamMult * 0.8 + state.level * 0.15);
+
+            if (action === 'tiktok_snippet') {
+                const foll = Math.floor((15 + Math.random() * 35) * mult);
+                const likes = Math.floor(foll * (3 + Math.random() * 5));
+                const fans = Math.floor(foll * 0.55);
+                state.socials.ttFollowers += foll;
+                state.socials.ttLikes += likes;
+                state.fans += fans;
+                state.monthlyListeners = Math.floor(state.fans * 1.7);
+                gainXp(20);
+                showToast(`♪ TikTok snippet poszedł! +${formatNum(foll)} obserw., +${formatNum(likes)} polubień, +${formatNum(fans)} fanów`, 'purple');
+            } else if (action === 'tiktok_promo') {
+                if (state.cash < 150) { showToast('Potrzebujesz 150 zł na promocję na TikToku!', 'red'); return; }
+                state.cash -= 150;
+                const foll = Math.floor((85 + Math.random() * 140) * mult);
+                const likes = Math.floor(foll * (4 + Math.random() * 6));
+                const fans = Math.floor(foll * 0.7);
+                state.socials.ttFollowers += foll;
+                state.socials.ttLikes += likes;
+                state.fans += fans;
+                state.monthlyListeners = Math.floor(state.fans * 1.8);
+                gainXp(35);
+                showToast(`🔥 Płatna kampania na TikToku! +${formatNum(foll)} obserw., +${formatNum(fans)} fanów`, 'emerald');
+            } else if (action === 'yt_vlog') {
+                const subs = Math.floor((10 + Math.random() * 25) * mult);
+                const views = Math.floor(subs * (8 + Math.random() * 12));
+                const cash = Math.floor(views * 0.03);
+                state.socials.ytSubs += subs;
+                state.socials.ytViews += views;
+                state.cash += cash;
+                state.fans += Math.floor(subs * 0.6);
+                gainXp(25);
+                showToast(`📹 Vlog na YouTube! +${formatNum(views)} wyświetleń, +${formatNum(cash)} zł`, 'amber');
+            } else if (action === 'yt_clip') {
+                if (state.cash < 300) { showToast('Potrzebujesz 300 zł na nagranie teledysku!', 'red'); return; }
+                state.cash -= 300;
+                const subs = Math.floor((70 + Math.random() * 110) * mult);
+                const views = Math.floor(subs * (12 + Math.random() * 18));
+                const cash = Math.floor(views * 0.06);
+                const fans = Math.floor(subs * 1.2);
+                state.socials.ytSubs += subs;
+                state.socials.ytViews += views;
+                state.cash += cash;
+                state.fans += fans;
+                state.monthlyListeners = Math.floor(state.fans * 1.9);
+                gainXp(55);
+                showToast(`🎥 Teledysk na YouTube! +${formatNum(views)} wyświetleń, +${formatNum(cash)} zł, +${formatNum(fans)} fanów`, 'emerald');
+            } else if (action === 'sc_freestyle') {
+                const foll = Math.floor((8 + Math.random() * 22) * mult);
+                const plays = Math.floor((45 + Math.random() * 90) * mult);
+                state.socials.scFollowers += foll;
+                state.socials.scPlays += plays;
+                state.fans += Math.floor(foll * 0.5);
+                gainXp(18);
+                showToast(`☁ Freestyle na SoundCloudzie! +${formatNum(plays)} odsłuchów`, 'amber');
+            } else if (action === 'sc_demo') {
+                const foll = Math.floor((12 + Math.random() * 28) * mult);
+                const plays = Math.floor((60 + Math.random() * 120) * mult);
+                state.socials.scFollowers += foll;
+                state.socials.scPlays += plays;
+                state.fans += Math.floor(foll * 0.65);
+                gainXp(22);
+                showToast(`💾 Demo na SoundCloudzie! +${formatNum(plays)} odsłuchów, +${formatNum(foll)} followersów`, 'purple');
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function renderReleases() {
+            const selector = document.getElementById('tracklist-selector');
+            if (state.songs.length === 0) {
+                selector.innerHTML = `<div class="text-xs text-zinc-500 py-4 text-center">Najpierw nagraj piosenki w zakładce Studio.</div>`;
+            } else {
+                selector.innerHTML = state.songs.slice().reverse().map(song => `
+                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-purple-500/40 cursor-pointer transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" name="track-select" value="${song.id}" class="w-4 h-4 accent-purple-500 rounded cursor-pointer" onchange="updateTrackCounter()" />
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-white truncate">${escapeHtml(song.title)}</div>
+                                <div class="text-[10px] text-zinc-400">${song.genre} • Jakość ${song.quality}</div>
+                            </div>
+                        </div>
+                    </label>
+                `).join('');
+            }
+            updateTrackCounter();
+
+            document.getElementById('releases-count-badge').textContent = `${state.releases.length} wydań`;
+            const list = document.getElementById('discography-list');
+            if (state.releases.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-zinc-800 rounded-xl">
+                        <div class="text-3xl mb-2">💿</div>
+                        <p class="text-sm text-zinc-400">Twoja dyskografia jest jeszcze pusta.</p>
+                        <p class="text-xs text-zinc-500 mt-1">Wydaj singiel w Studio albo złóż własną EP-kę lub Album!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.releases.slice().reverse().map(rel => {
+                const badgeClass = rel.type === 'Album'
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                    : rel.type === 'EP'
+                        ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+                        : 'bg-zinc-800 text-zinc-300 border-zinc-700';
+
+                return `
+                    <div class="bg-zinc-900/75 border border-zinc-800 rounded-xl p-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-white">${escapeHtml(rel.title)}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${badgeClass}">${rel.type}</span>
+                                </div>
+                                <div class="text-xs text-zinc-400 mt-1">
+                                    Odtworzenia: <span class="text-emerald-400 font-semibold">${formatNum(rel.streams)}</span> •
+                                    Zarobek: <span class="text-emerald-400 font-semibold">${formatNum(rel.earnings)} zł</span> •
+                                    Śr. jakość: <span class="text-purple-300 font-semibold">${rel.qualityAvg}</span>
+                                </div>
+                            </div>
+                        </div>
+                        ${rel.trackTitles && rel.trackTitles.length > 0 ? `
+                            <div class="mt-3 pt-2.5 border-t border-zinc-800/80">
+                                <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold mb-1.5">Tracklista (${rel.trackTitles.length}):</div>
+                                <ol class="text-xs text-zinc-300 space-y-0.5 list-decimal list-inside">
+                                    ${rel.trackTitles.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                                </ol>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateTrackCounter() {
+            const count = document.querySelectorAll('input[name="track-select"]:checked').length;
+            const el = document.getElementById('selected-tracks-counter');
+            if (el) el.textContent = `Wybrano: ${count}`;
+        }
+
+        function releaseSingle(songId) {
+            const song = state.songs.find(s => s.id === songId);
+            if (!song || song.releasedAsSingle) return;
+
+            const gear = getGearStats();
+            const baseStreams = 250 + (song.quality * 22) + (state.fans * 1.4);
+            const streams = Math.floor(baseStreams * gear.streamMult * (0.85 + Math.random() * 0.45));
+            const earnings = Math.floor(streams * 0.045);
+            const newFans = Math.floor(streams * 0.06);
+            const xpEarned = 35 + Math.floor(gear.xpBonus * 0.7);
+
+            song.releasedAsSingle = true;
+            song.streams = streams;
+            song.earnings = earnings;
+
+            state.cash += earnings;
+            state.fans += newFans;
+            state.monthlyListeners = Math.floor(state.fans * 1.8 + streams * 0.25);
+
+            state.releases.push({
+                id: 'rel_' + Date.now(),
+                type: 'Single',
+                title: song.title,
+                trackIds: [song.id],
+                trackTitles: [song.title],
+                streams,
+                earnings,
+                qualityAvg: song.quality,
+                createdAt: Date.now()
+            });
+
+            gainXp(xpEarned);
+            saveState();
+            renderAll();
+            showToast(`🚀 Singiel "${song.title}" wydany! +${formatNum(earnings)} zł, +${formatNum(newFans)} fanów!`, 'emerald');
+        }
+
+        function renderGear() {
+            document.getElementById('shop-level-display').textContent = state.level;
+            document.getElementById('shop-cash-display').textContent = `${formatNum(state.cash)} zł`;
+
+            const grid = document.getElementById('gear-grid');
+            grid.innerHTML = GEAR_ITEMS.map(item => {
+                const owned = state.ownedGear.includes(item.id);
+                const locked = state.level < item.levelReq;
+                const canAfford = state.cash >= item.price;
+
+                return `
+                    <div class="glass rounded-2xl p-5 flex flex-col justify-between border ${owned ? 'border-emerald-500/40' : locked ? 'border-zinc-800 opacity-75' : 'border-zinc-700/80'}">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-2xl">
+                                    ${item.icon}
+                                </div>
+                                ${owned
+                                    ? '<span class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">Kupione</span>'
+                                    : locked
+                                        ? `<span class="text-[10px] px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 font-bold border border-zinc-700">Wymaga LVL ${item.levelReq}</span>`
+                                        : `<span class="text-xs font-bold text-emerald-400">${formatNum(item.price)} zł</span>`
+                                }
+                            </div>
+                            <h4 class="font-bold text-white text-sm mb-1">${item.name}</h4>
+                            <p class="text-xs text-zinc-400 mb-3">${item.desc}</p>
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-semibold">+${item.qualityBonus} jakość</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">+${Math.round(item.streamMult * 100)}% zasięgi</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">+${item.xpBonus} XP</span>
+                            </div>
+                        </div>
+
+                        ${owned
+                            ? `<button disabled class="w-full py-2.5 rounded-xl bg-zinc-800/80 text-zinc-400 text-xs font-bold cursor-not-allowed">W Twoim studiu</button>`
+                            : locked
+                                ? `<button disabled class="w-full py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-500 text-xs font-bold cursor-not-allowed">🔒 Zablokowane (LVL ${item.levelReq})</button>`
+                                : `<button onclick="buyGear('${item.id}')" class="w-full py-2.5 rounded-xl ${canAfford ? 'bg-purple-600 hover:bg-purple-500 text-white cursor-pointer' : 'bg-zinc-800 text-zinc-400 cursor-not-allowed'} text-xs font-bold transition">
+                                    ${canAfford ? `Kup za ${formatNum(item.price)} zł` : `Za mało kasy (${formatNum(item.price)} zł)`}
+                                   </button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCareerStats() {
+            const totalStreams = state.releases.reduce((sum, r) => sum + (r.streams || 0), 0);
+            document.getElementById('stat-songs').textContent = formatNum(state.songs.length);
+            document.getElementById('stat-releases').textContent = formatNum(state.releases.length);
+            document.getElementById('stat-streams').textContent = formatNum(totalStreams);
+            document.getElementById('stat-gear').textContent = `${state.ownedGear.length} / ${GEAR_ITEMS.length}`;
+
+            renderConcerts();
+            renderRivals();
+        }
+
+        function getPlayerPower() {
+            const gear = getGearStats();
+            return Math.floor((state.level * 140) + (gear.qualityBonus * 6) + (state.fans * 0.25));
+        }
+
+        function renderConcerts() {
+            const badge = document.getElementById('tour-level-badge');
+            if (badge) badge.textContent = state.level;
+
+            const grid = document.getElementById('concerts-grid');
+            if (!grid) return;
+
+            grid.innerHTML = CONCERTS_DATA.map(c => {
+                const locked = state.level < c.levelReq;
+                const canAfford = state.cash >= c.cost;
+                const isWorldTour = c.id === 'world_tour';
+
+                return `
+                    <div class="rounded-xl p-4 border flex flex-col justify-between transition ${isWorldTour ? 'bg-gradient-to-br from-purple-950/60 to-zinc-900 border-amber-500/40' : 'bg-zinc-900/75 border-zinc-800'} ${locked ? 'opacity-70' : ''}">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <span class="text-2xl">${c.icon}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${locked ? 'bg-zinc-800 text-zinc-400 border border-zinc-700' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">
+                                    ${locked ? `Od LVL ${c.levelReq}` : c.region}
+                                </span>
+                            </div>
+                            <div class="font-bold text-white text-sm">${c.name}</div>
+                            <div class="text-[11px] text-zinc-400 mt-1 space-y-0.5">
+                                <div>Koszt org.: <span class="text-zinc-200 font-semibold">${c.cost === 0 ? 'Darmowe' : formatNum(c.cost) + ' zł'}</span></div>
+                                <div>Zysk ok.: <span class="text-emerald-400 font-semibold">+${formatNum(c.baseCash)} zł</span> • <span class="text-purple-300 font-semibold">+${formatNum(c.baseFans)} fanów</span></div>
+                            </div>
+                        </div>
+                        <button
+                            ${locked || !canAfford ? 'disabled' : `onclick="playConcert('${c.id}')"`}
+                            class="mt-3 w-full py-2 rounded-lg text-xs font-bold transition ${
+                                locked
+                                    ? 'bg-zinc-800/80 text-zinc-500 cursor-not-allowed'
+                                    : !canAfford
+                                        ? 'bg-zinc-800 text-zinc-400 cursor-not-allowed'
+                                        : isWorldTour
+                                            ? 'bg-gradient-to-r from-amber-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white cursor-pointer shadow-lg'
+                                            : 'bg-amber-500 hover:bg-amber-400 text-zinc-950 cursor-pointer'
+                            }"
+                        >
+                            ${locked ? `🔒 Wymaga LVL ${c.levelReq}` : !canAfford ? `Brakuje kasy (${formatNum(c.cost)} zł)` : '🎤 Zaplanuj i zagraj'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function playConcert(concertId) {
+            const c = CONCERTS_DATA.find(x => x.id === concertId);
+            if (!c) return;
+            if (state.level < c.levelReq) {
+                showToast(`Ten koncert wymaga poziomu ${c.levelReq}!`, 'amber');
+                return;
+            }
+            if (state.cash < c.cost) {
+                showToast(`Brakuje Ci ${formatNum(c.cost - state.cash)} zł na organizację!`, 'red');
+                return;
+            }
+
+            state.cash -= c.cost;
+            const bonusMult = 0.9 + Math.random() * 0.35;
+            const earnedCash = Math.floor(c.baseCash * bonusMult);
+            const earnedFans = Math.floor(c.baseFans * bonusMult);
+
+            state.cash += earnedCash;
+            state.fans += earnedFans;
+            state.monthlyListeners = Math.floor(state.fans * 1.9);
+            gainXp(c.xp);
+            saveState();
+            renderAll();
+            showToast(`${c.icon} ${c.name} — SOLD OUT! +${formatNum(earnedCash)} zł, +${formatNum(earnedFans)} fanów, +${c.xp} XP!`, 'amber');
+        }
+
+        function renderRivals() {
+            const powerEl = document.getElementById('player-power-score');
+            const myPower = getPlayerPower();
+            if (powerEl) powerEl.textContent = formatNum(myPower);
+
+            const listEl = document.getElementById('rivals-list');
+            if (!listEl) return;
+
+            const beaten = state.beatenRivals || [];
+
+            listEl.innerHTML = RIVALS_DATA.map(r => {
+                const winChance = Math.min(95, Math.max(5, Math.round((myPower / (myPower + r.power)) * 100)));
+                const isBeaten = beaten.includes(r.id);
+
+                return `
+                    <div class="bg-zinc-900/75 border ${isBeaten ? 'border-emerald-500/40' : 'border-zinc-800'} rounded-xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-full flex items-center justify-center font-display font-extrabold text-white text-base shrink-0 shadow" style="background: ${r.color};">
+                                ${escapeHtml(r.name.charAt(0))}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-white text-sm truncate">${escapeHtml(r.name)}</span>
+                                    ${isBeaten ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Pokonany</span>' : ''}
+                                </div>
+                                <div class="text-[11px] text-zinc-400">${r.tier} • Siła: <span class="text-zinc-200 font-semibold">${formatNum(r.power)}</span></div>
+                                <div class="text-[10px] text-emerald-400 mt-0.5">Nagroda: +${formatNum(r.rewardCash)} zł • +${formatNum(r.rewardFans)} fanów</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="text-[10px] font-bold ${winChance >= 50 ? 'text-emerald-400' : 'text-amber-400'}">Szansa: ${winChance}%</span>
+                            <button onclick="challengeRival('${r.id}')" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition cursor-pointer">
+                                ⚔️ Wyzwij
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function challengeRival(rivalId) {
+            const r = RIVALS_DATA.find(x => x.id === rivalId);
+            if (!r) return;
+
+            const myPower = getPlayerPower();
+            const winChance = Math.min(95, Math.max(5, (myPower / (myPower + r.power)) * 100));
+            const roll = Math.random() * 100;
+
+            if (roll <= winChance) {
+                state.cash += r.rewardCash;
+                state.fans += r.rewardFans;
+                state.monthlyListeners = Math.floor(state.fans * 2.0);
+                if (!state.beatenRivals) state.beatenRivals = [];
+                if (!state.beatenRivals.includes(r.id)) state.beatenRivals.push(r.id);
+                gainXp(r.rewardXp);
+                saveState();
+                renderAll();
+                showToast(`🔥 WYGRAŁEŚ beef z ${r.name}! +${formatNum(r.rewardCash)} zł, +${formatNum(r.rewardFans)} fanów, +${r.rewardXp} XP!`, 'emerald');
+            } else {
+                const fanLoss = Math.min(state.fans, Math.floor(r.rewardFans * 0.08));
+                state.fans = Math.max(0, state.fans - fanLoss);
+                gainXp(15);
+                saveState();
+                renderAll();
+                showToast(`💀 Przegrałeś pojedynek z ${r.name}. (-${formatNum(fanLoss)} fanów, +15 XP za próbę)`, 'red');
+            }
+        }
+
+        // ==================== SPOTIFY APP RENDER & PLAYER ====================
+        function renderSpotify() {
+            const artistNameEl = document.getElementById('sp-artist-name');
+            if (!artistNameEl) return;
+
+            artistNameEl.textContent = state.name || 'Młody Gracz';
+            document.getElementById('sp-monthly-listeners').textContent = `${formatNum(state.monthlyListeners)} słuchaczy w miesiącu`;
+
+            // Verified badge (unlocks at 1000 fans or level 3)
+            const isVerified = state.fans >= 1000 || state.level >= 3;
+            const badgeEl = document.getElementById('sp-verified-badge');
+            if (isVerified) {
+                badgeEl.innerHTML = `
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#3d91f4] text-white shadow">
+                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    </span>
+                    <span>Zweryfikowany przez Spotify</span>
+                `;
+            } else {
+                badgeEl.innerHTML = `
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-700 text-zinc-300">
+                        <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                    </span>
+                    <span class="text-zinc-300">Początkujący artysta (Weryfikacja od 1 000 fanów lub LVL 3)</span>
+                `;
+            }
+
+            // Follow button
+            const followBtn = document.getElementById('sp-follow-btn');
+            followBtn.textContent = state.spotifyFollowing ? 'Obserwujesz' : 'Obserwuj';
+            if (state.spotifyFollowing) {
+                followBtn.classList.add('border-white');
+                followBtn.classList.remove('border-zinc-500');
+            } else {
+                followBtn.classList.remove('border-white');
+                followBtn.classList.add('border-zinc-500');
+            }
+
+            // Popular tracks (sorted by estimated streams / quality)
+            const sortedSongs = state.songs.slice().map(song => {
+                const displayStreams = song.streams > 0
+                    ? song.streams
+                    : Math.floor((song.quality * 12) + (state.fans * 0.4));
+                return { ...song, displayStreams };
+            }).sort((a, b) => b.displayStreams - a.displayStreams);
+
+            const listEl = document.getElementById('sp-popular-list');
+            const showMoreBtn = document.getElementById('sp-show-more-btn');
+
+            if (sortedSongs.length === 0) {
+                listEl.innerHTML = `<div class="text-sm text-zinc-400 px-2 py-6">Nagraj piosenki w zakładce Studio, aby pojawiły się na Twoim profilu Spotify.</div>`;
+                showMoreBtn.classList.add('hidden');
+            } else {
+                const visible = spShowAllPopular ? sortedSongs : sortedSongs.slice(0, 5);
+                listEl.innerHTML = visible.map((song, idx) => {
+                    const isActive = spCurrentSongId === song.id;
+                    const coverBg = getCoverStyle(song.title + song.genre);
+                    return `
+                        <div onclick="playSpotifyTrack('${song.id}')" class="spotify-row flex items-center justify-between gap-3 px-2 sm:px-3 py-2 rounded-md cursor-pointer transition">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="w-5 text-center text-sm font-medium ${isActive ? 'text-[#1DB954]' : 'text-zinc-400'}">
+                                    ${isActive && spIsPlaying ? '▶' : idx + 1}
+                                </span>
+                                <div class="w-10 h-10 rounded shrink-0 flex items-center justify-center text-xs font-extrabold text-white shadow" style="background: ${coverBg};">
+                                    ${escapeHtml(song.title.charAt(0).toUpperCase())}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold truncate ${isActive ? 'text-[#1DB954]' : 'text-white'}">${escapeHtml(song.title)}</div>
+                                    <div class="text-xs text-zinc-400 truncate">${escapeHtml(state.name)}</div>
+                                </div>
+                            </div>
+                            <div class="text-xs sm:text-sm text-zinc-400 font-medium tabular-nums shrink-0 pr-1">
+                                ${formatNum(song.displayStreams)}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                if (sortedSongs.length > 5) {
+                    showMoreBtn.classList.remove('hidden');
+                    showMoreBtn.textContent = spShowAllPopular ? 'Pokaż mniej' : 'Pokaż więcej';
+                } else {
+                    showMoreBtn.classList.add('hidden');
+                }
+            }
+
+            // Discography grid
+            let filteredReleases = state.releases.slice().reverse();
+            if (spFilter === 'Album') {
+                filteredReleases = filteredReleases.filter(r => r.type === 'Album');
+            } else if (spFilter === 'SingleEP') {
+                filteredReleases = filteredReleases.filter(r => r.type === 'Single' || r.type === 'EP');
+            }
+
+            const gridEl = document.getElementById('sp-discography-grid');
+            if (filteredReleases.length === 0) {
+                gridEl.innerHTML = `<div class="col-span-full text-sm text-zinc-400 py-8 px-2 border border-dashed border-zinc-800 rounded-xl text-center">Brak wydań w tej kategorii. Wydaj singiel, EP-kę lub album!</div>`;
+            } else {
+                gridEl.innerHTML = filteredReleases.map((rel, idx) => {
+                    const coverBg = getCoverStyle(rel.title + rel.type);
+                    const year = rel.createdAt ? new Date(rel.createdAt).getFullYear() : 2026;
+                    const typeLabel = rel.type === 'Album' ? 'Album' : rel.type === 'EP' ? 'EP' : 'Singiel';
+                    const subText = idx === 0 && spFilter === 'all'
+                        ? `Ostatnie wydanie • ${typeLabel}`
+                        : `${year} • ${typeLabel}`;
+                    const initials = escapeHtml(rel.title.slice(0, 2).toUpperCase());
+
+                    return `
+                        <div onclick="openSpotifyRelease('${rel.id}')" class="spotify-card p-3.5 rounded-xl cursor-pointer group">
+                            <div class="relative aspect-square w-full rounded-lg mb-3 flex items-center justify-center shadow-lg overflow-hidden" style="background: ${coverBg};">
+                                <span class="font-display font-extrabold text-3xl sm:text-4xl text-white/90 tracking-tighter drop-shadow">${initials}</span>
+                                <button onclick="event.stopPropagation(); playSpotifyRelease('${rel.id}')" title="Odtwórz" class="spotify-card-play spotify-play-fab absolute bottom-2 right-2 w-11 h-11 rounded-full flex items-center justify-center cursor-pointer">
+                                    <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </button>
+                            </div>
+                            <div class="text-sm font-bold text-white truncate">${escapeHtml(rel.title)}</div>
+                            <div class="text-xs text-zinc-400 mt-0.5 truncate">${subText}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function playSpotifyTrack(songId) {
+            const song = state.songs.find(s => s.id === songId);
+            if (!song) return;
+
+            if (spCurrentSongId === songId) {
+                toggleSpotifyPlayPause();
+                return;
+            }
+
+            spCurrentSongId = songId;
+            spIsPlaying = true;
+            spProgressSec = 0;
+
+            const bar = document.getElementById('sp-now-playing');
+            bar.classList.remove('hidden');
+            const cover = document.getElementById('sp-np-cover');
+            cover.style.background = getCoverStyle(song.title + song.genre);
+            cover.textContent = song.title.charAt(0).toUpperCase();
+            document.getElementById('sp-np-title').textContent = song.title;
+            document.getElementById('sp-np-artist').textContent = state.name;
+
+            updateSpotifyPlayerUI();
+            startSpotifyTimer();
+            renderSpotify();
+        }
+
+        function playSpotifyRelease(releaseId) {
+            const rel = state.releases.find(r => r.id === releaseId);
+            if (!rel || !rel.trackIds || rel.trackIds.length === 0) return;
+            playSpotifyTrack(rel.trackIds[0]);
+        }
+
+        function toggleSpotifyPlayPause() {
+            spIsPlaying = !spIsPlaying;
+            updateSpotifyPlayerUI();
+            renderSpotify();
+        }
+
+        function updateSpotifyPlayerUI() {
+            document.getElementById('sp-np-icon-pause').classList.toggle('hidden', !spIsPlaying);
+            document.getElementById('sp-np-icon-play').classList.toggle('hidden', spIsPlaying);
+            const pct = Math.min(100, (spProgressSec / SP_TRACK_DURATION) * 100);
+            document.getElementById('sp-np-progress').style.width = `${pct}%`;
+            const mins = Math.floor(spProgressSec / 60);
+            const secs = String(spProgressSec % 60).padStart(2, '0');
+            document.getElementById('sp-np-time').textContent = `${mins}:${secs}`;
+        }
+
+        function startSpotifyTimer() {
+            if (spTimer) clearInterval(spTimer);
+            spTimer = setInterval(() => {
+                if (!spIsPlaying || !spCurrentSongId) return;
+                spProgressSec += 1;
+                if (spProgressSec >= SP_TRACK_DURATION) {
+                    spProgressSec = 0;
+                }
+                updateSpotifyPlayerUI();
+            }, 1000);
+        }
+
+        function openSpotifyRelease(releaseId) {
+            const rel = state.releases.find(r => r.id === releaseId);
+            if (!rel) return;
+
+            const coverBg = getCoverStyle(rel.title + rel.type);
+            const headerEl = document.getElementById('sp-modal-header');
+            headerEl.style.background = `linear-gradient(180deg, rgba(255,255,255,0.08) 0%, #181818 100%)`;
+            headerEl.innerHTML = `
+                <div class="w-20 h-20 rounded-lg shadow-xl flex items-center justify-center font-display font-extrabold text-2xl text-white shrink-0" style="background: ${coverBg};">
+                    ${escapeHtml(rel.title.slice(0, 2).toUpperCase())}
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] uppercase tracking-wider font-bold text-zinc-300">${rel.type}</div>
+                    <h4 class="text-xl sm:text-2xl font-extrabold text-white truncate">${escapeHtml(rel.title)}</h4>
+                    <div class="text-xs text-zinc-400 mt-0.5">${escapeHtml(state.name)} • ${formatNum(rel.streams)} odtworzeń</div>
+                </div>
+            `;
+
+            const tracksEl = document.getElementById('sp-modal-tracks');
+            const tracks = (rel.trackIds || []).map(id => state.songs.find(s => s.id === id)).filter(Boolean);
+            if (tracks.length === 0) {
+                tracksEl.innerHTML = (rel.trackTitles || []).map((t, i) => `
+                    <div class="flex items-center justify-between px-2 py-2 rounded-md text-sm text-zinc-300">
+                        <span>${i + 1}. ${escapeHtml(t)}</span>
+                    </div>
+                `).join('');
+            } else {
+                tracksEl.innerHTML = tracks.map((s, i) => {
+                    const est = s.streams > 0 ? s.streams : Math.floor((rel.streams || 100) / tracks.length);
+                    return `
+                        <div onclick="playSpotifyTrack('${s.id}'); document.getElementById('sp-release-modal').classList.add('hidden');" class="spotify-row flex items-center justify-between gap-2 px-2 py-2 rounded-md cursor-pointer transition">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-4 text-xs text-zinc-400 text-center">${i + 1}</span>
+                                <span class="text-sm font-medium text-white truncate">${escapeHtml(s.title)}</span>
+                            </div>
+                            <span class="text-xs text-zinc-400 tabular-nums">${formatNum(est)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('sp-release-modal').classList.remove('hidden');
+        }
+
+        function buyGear(gearId) {
+            const item = GEAR_ITEMS.find(g => g.id === gearId);
+            if (!item || state.ownedGear.includes(gearId)) return;
+            if (state.level < item.levelReq) {
+                showToast(`Wymagany poziom ${item.levelReq}!`, 'amber');
+                return;
+            }
+            if (state.cash < item.price) {
+                showToast('Za mało kasy na ten sprzęt!', 'red');
+                return;
+            }
+
+            state.cash -= item.price;
+            state.ownedGear.push(item.id);
+            gainXp(20 + item.levelReq * 10);
+            saveState();
+            renderAll();
+            showToast(`🎛️ Kupiono: ${item.name}! Jakość Twoich numerów wzrosła.`, 'purple');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('start-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const nameInput = document.getElementById('rapper-name-input').value.trim();
+            if (!nameInput) return;
+            state.started = true;
+            state.name = nameInput;
+            saveState();
+            renderAll();
+            showToast(`🔥 Powodzenia na scenie, ${state.name}!`, 'purple');
+        });
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+                document.getElementById(`tab-${target}`).classList.remove('hidden');
+
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('bg-purple-600', 'bg-[#1DB954]', 'text-white', 'text-black', 'shadow-lg', 'shadow-purple-900/30');
+                    b.classList.add('glass', 'text-zinc-300');
+                });
+                btn.classList.remove('glass', 'text-zinc-300');
+                if (target === 'spotify') {
+                    btn.classList.add('bg-[#1DB954]', 'text-black', 'shadow-lg');
+                    renderSpotify();
+                } else {
+                    btn.classList.add('bg-purple-600', 'text-white', 'shadow-lg', 'shadow-purple-900/30');
+                }
+            });
+        });
+
+        // Spotify Events
+        document.getElementById('sp-follow-btn').addEventListener('click', () => {
+            state.spotifyFollowing = !state.spotifyFollowing;
+            saveState();
+            renderSpotify();
+        });
+        document.getElementById('sp-show-more-btn').addEventListener('click', () => {
+            spShowAllPopular = !spShowAllPopular;
+            renderSpotify();
+        });
+        document.getElementById('sp-play-artist-btn').addEventListener('click', () => {
+            if (state.songs.length === 0) {
+                showToast('Najpierw nagraj piosenkę w Studio!', 'amber');
+                return;
+            }
+            const top = state.songs.slice().sort((a, b) => (b.streams || b.quality) - (a.streams || a.quality))[0];
+            playSpotifyTrack(top.id);
+        });
+        document.getElementById('sp-shuffle-btn').addEventListener('click', () => {
+            if (state.songs.length === 0) {
+                showToast('Najpierw nagraj piosenkę w Studio!', 'amber');
+                return;
+            }
+            const rnd = state.songs[Math.floor(Math.random() * state.songs.length)];
+            playSpotifyTrack(rnd.id);
+        });
+        document.querySelectorAll('.sp-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                spFilter = btn.getAttribute('data-sp-filter');
+                document.querySelectorAll('.sp-filter-btn').forEach(b => {
+                    b.classList.remove('bg-white', 'text-black');
+                    b.classList.add('bg-[#232323]', 'text-white');
+                });
+                btn.classList.remove('bg-[#232323]', 'text-white');
+                btn.classList.add('bg-white', 'text-black');
+                renderSpotify();
+            });
+        });
+        document.getElementById('sp-np-toggle').addEventListener('click', toggleSpotifyPlayPause);
+        document.getElementById('sp-np-close').addEventListener('click', () => {
+            spIsPlaying = false;
+            spCurrentSongId = null;
+            document.getElementById('sp-now-playing').classList.add('hidden');
+            renderSpotify();
+        });
+        document.getElementById('sp-modal-close').addEventListener('click', () => {
+            document.getElementById('sp-release-modal').classList.add('hidden');
+        });
+
+        // Record Song
+        document.getElementById('song-feat-select').addEventListener('change', updateStudioCostPreview);
+
+        document.getElementById('record-song-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const titleEl = document.getElementById('song-title-input');
+            const genreEl = document.getElementById('song-genre-select');
+            const featEl = document.getElementById('song-feat-select');
+            const title = titleEl.value.trim();
+            if (!title) return;
+
+            const baseCost = state.ownedGear.length === 0 ? 0 : Math.min(100, state.level * 10);
+            let featCost = 0;
+            let featName = null;
+            let featQualityBonus = 0;
+
+            if (featEl && featEl.value) {
+                const rival = RIVALS_DATA.find(x => x.id === featEl.value);
+                if (rival) {
+                    featCost = Math.floor(rival.rewardCash * 0.45);
+                    featName = rival.name;
+                    featQualityBonus = Math.floor(rival.power / 180) + 10;
+                }
+            }
+
+            const totalCost = baseCost + featCost;
+            if (state.cash < totalCost) {
+                showToast(`Brakuje kasy na nagranie (${formatNum(totalCost)} zł).`, 'red');
+                return;
+            }
+
+            state.cash -= totalCost;
+            const gear = getGearStats();
+            const quality = Math.floor(gear.qualityBonus + featQualityBonus + state.level * 5 + Math.random() * 18);
+
+            state.songs.push({
+                id: 'song_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                title,
+                genre: genreEl.value,
+                featName,
+                quality,
+                releasedAsSingle: false,
+                streams: 0,
+                earnings: 0
+            });
+
+            titleEl.value = '';
+            if (featEl) featEl.value = '';
+            gainXp(20 + (featName ? 25 : 0) + Math.floor(gear.xpBonus * 0.5));
+            saveState();
+            renderAll();
+            showToast(`🎙️ Nagrano "${title}"${featName ? ` (feat. ${featName})` : ''} — Jakość: ${quality}!`, 'purple');
+        });
+
+        // Create EP / Album
+        document.getElementById('create-release-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const type = document.querySelector('input[name="release-type"]:checked').value;
+            const titleEl = document.getElementById('release-title-input');
+            const title = titleEl.value.trim();
+            const checkedIds = Array.from(document.querySelectorAll('input[name="track-select"]:checked')).map(cb => cb.value);
+
+            if (!title) return;
+
+            if (type === 'EP' && (checkedIds.length < 2 || checkedIds.length > 4)) {
+                showToast('EP-ka musi zawierać od 2 do 4 piosenek!', 'amber');
+                return;
+            }
+            if (type === 'Album' && checkedIds.length < 5) {
+                showToast('Album (LP) musi zawierać co najmniej 5 piosenek!', 'amber');
+                return;
+            }
+
+            const selectedSongs = checkedIds.map(id => state.songs.find(s => s.id === id)).filter(Boolean);
+            const qualityAvg = Math.round(selectedSongs.reduce((sum, s) => sum + s.quality, 0) / selectedSongs.length);
+            const gear = getGearStats();
+
+            const multiplier = type === 'Album' ? 3.2 : 1.9;
+            const baseStreams = (selectedSongs.length * 400) + (qualityAvg * 35) + (state.fans * 2.5);
+            const streams = Math.floor(baseStreams * multiplier * gear.streamMult * (0.9 + Math.random() * 0.35));
+            const earnings = Math.floor(streams * 0.055);
+            const newFans = Math.floor(streams * 0.08);
+            const xpEarned = Math.floor((type === 'Album' ? 140 : 75) + selectedSongs.length * 15 + gear.xpBonus);
+
+            state.cash += earnings;
+            state.fans += newFans;
+            state.monthlyListeners = Math.floor(state.fans * 2.1 + streams * 0.35);
+
+            state.releases.push({
+                id: 'rel_' + Date.now(),
+                type,
+                title,
+                trackIds: checkedIds,
+                trackTitles: selectedSongs.map(s => s.title),
+                streams,
+                earnings,
+                qualityAvg,
+                createdAt: Date.now()
+            });
+
+            titleEl.value = '';
+            gainXp(xpEarned);
+            saveState();
+            renderAll();
+            showToast(`💿 ${type} "${title}" trafił na streamingi! +${formatNum(earnings)} zł, +${formatNum(newFans)} fanów!`, 'emerald');
+        });
+
+        // Career Actions
+        document.getElementById('btn-action-promo').addEventListener('click', () => {
+            const gear = getGearStats();
+            const newFans = Math.floor((12 + state.level * 10 + Math.random() * 20) * (gear.streamMult * 0.7));
+            const cash = Math.floor(15 + Math.random() * 35 + state.fans * 0.05);
+            const xp = 18 + Math.floor(gear.xpBonus * 0.4);
+
+            state.fans += newFans;
+            state.cash += cash;
+            state.monthlyListeners = Math.floor(state.fans * 1.6);
+            gainXp(xp);
+            saveState();
+            renderAll();
+            showToast(`📱 Viralowy klip! +${formatNum(newFans)} fanów, +${formatNum(cash)} zł, +${xp} XP`, 'purple');
+        });
+
+        document.getElementById('btn-action-gig').addEventListener('click', () => {
+            const gear = getGearStats();
+            const cash = Math.floor((55 + state.level * 65 + state.fans * 0.18) * (0.85 + Math.random() * 0.35));
+            const newFans = Math.floor(10 + state.level * 8 + Math.random() * 15);
+            const xp = 25 + Math.floor(gear.xpBonus * 0.5);
+
+            state.cash += cash;
+            state.fans += newFans;
+            state.monthlyListeners = Math.floor(state.fans * 1.7);
+            gainXp(xp);
+            saveState();
+            renderAll();
+            showToast(`🎤 Świetny koncert! +${formatNum(cash)} zł, +${formatNum(newFans)} fanów, +${xp} XP`, 'amber');
+        });
+
+        // Reset modal
+        document.getElementById('btn-reset-career').addEventListener('click', () => {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        });
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+            document.getElementById('reset-modal').classList.add('hidden');
+        });
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            state = { ...DEFAULT_STATE };
+            document.getElementById('reset-modal').classList.add('hidden');
+            renderAll();
+            showToast('Kariera została zresetowana.', 'amber');
+        });
+
+        // Init
+        renderAll();
+    </script>
+</body>
+</html>
